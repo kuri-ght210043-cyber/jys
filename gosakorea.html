@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📜 조각조각 성어 (History Piece Game)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Sunflower:wght@500;700&display=swap');
+
+        :root {
+            --main-pink: #ff85a1;
+            --soft-pink: #ffeef2;
+            --sub-blue: #91a7ff;
+            --mint: #4ecdc4;
+            --bg: #fdfbfb;
+        }
+
+        body {
+            font-family: 'Gowun Dodum', sans-serif;
+            background: linear-gradient(135deg, #fff5f7 0%, #f0f4ff 100%);
+            margin: 0; padding: 20px;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        #game-container {
+            width: 100%; max-width: 500px;
+            background: white; border-radius: 40px;
+            padding: 30px; box-shadow: 0 20px 60px rgba(255, 133, 161, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            position: relative; text-align: center;
+        }
+
+        /* --- 대문(Intro) 섹션 --- */
+        #intro-screen {
+            padding: 50px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer; /* 제목 영역 클릭 가능 표시 */
+        }
+
+        .intro-emoji { font-size: 4.5rem; margin-bottom: 20px; animation: float 3s infinite ease-in-out; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .intro-title {
+            font-family: 'Sunflower';
+            font-size: 3.2rem;
+            color: var(--main-pink);
+            margin: 0 0 10px 0;
+            text-shadow: 2px 2px 0px var(--soft-pink);
+        }
+        .intro-subtitle {
+            color: var(--sub-blue);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            letter-spacing: 1px;
+        }
+
+        /* --- 게임 영역 스타일 --- */
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; font-family: 'Sunflower', sans-serif;
+        }
+        .timer { color: var(--main-pink); font-size: 1.4rem; background: var(--soft-pink); padding: 5px 15px; border-radius: 20px; }
+        .score-info { color: #888; font-size: 1rem; }
+
+        .step-label { font-family: 'Sunflower'; color: var(--sub-blue); font-size: 1.2rem; margin-bottom: 10px; }
+        
+        .clue-card {
+            background: #fcfcfc; border: 2px dashed var(--main-pink);
+            padding: 25px 15px; border-radius: 25px; margin-bottom: 25px;
+            min-height: 120px; display: flex; flex-wrap: wrap;
+            justify-content: center; align-items: center; gap: 10px;
+        }
+        .piece {
+            background: white; border: 1.5px solid var(--sub-blue);
+            padding: 8px 15px; border-radius: 15px; font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(145, 167, 255, 0.1);
+            animation: bounceIn 0.5s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #feedback-msg {
+            height: 30px; font-weight: bold; margin-bottom: 15px;
+            font-size: 1.1rem; transition: 0.3s;
+        }
+        .correct-txt { color: var(--mint); }
+        .wrong-txt { color: #ff6b6b; }
+
+        .choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .choice-btn {
+            background: white; border: 2px solid #f0f0f0; padding: 15px;
+            border-radius: 20px; font-family: 'Gowun Dodum'; font-size: 1.05rem;
+            cursor: pointer; transition: 0.2s; color: #444;
+        }
+        .choice-btn:hover { border-color: var(--main-pink); background: var(--soft-pink); transform: translateY(-3px); }
+
+        #result-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.98); border-radius: 40px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 100; padding: 20px; box-sizing: border-box;
+        }
+        .final-time { font-family: 'Sunflower'; font-size: 3rem; color: var(--main-pink); margin: 10px 0; }
+        .rank-list { width: 90%; background: #f9f9f9; border-radius: 20px; padding: 15px; margin: 15px 0; font-size: 0.9rem; }
+        .rank-item { display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px dashed #ddd; }
+        .rank-item.now { color: var(--main-pink); font-weight: bold; background: var(--soft-pink); border-radius: 10px; }
+
+        .btn-main {
+            background: var(--main-pink); color: white; border: none; padding: 15px 50px;
+            border-radius: 30px; font-family: 'Sunflower'; font-size: 1.4rem; cursor: pointer;
+            transition: 0.3s; box-shadow: 0 8px 15px rgba(255, 133, 161, 0.2);
+        }
+        .btn-main:hover { transform: scale(1.05); background: #ff6b8e; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="intro-screen" onclick="startGame()">
+        <div class="intro-emoji">🧩</div>
+        <h1 class="intro-title">조각조각 성어</h1>
+        <p class="intro-subtitle">역사의 단서들을 모아 성어를 완성하세요</p>
+        <button class="btn-main">시작하기</button>
+    </div>
+
+    <div id="play-area" class="hidden">
+        <div class="status-bar">
+            <div class="score-info">Score: <span id="current-score">0</span></div>
+            <div class="timer" id="timer-display">00:00.00</div>
+        </div>
+
+        <div class="step-label" id="step-info">Piece 1 / 10</div>
+        <div id="feedback-msg">단서를 보고 알맞은 성어를 고르세요! ✨</div>
+
+        <div class="clue-card" id="clue-display"></div>
+        <div class="choices-grid" id="choices-display"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <div style="font-size: 4rem;">🏆</div>
+        <h2 style="font-family:'Sunflower'; color:var(--main-pink);">역사 탐험 종료!</h2>
+        <div class="final-time" id="final-time-text">00:00.00</div>
+        <p id="final-ment" style="color:#666; margin-bottom:20px;"></p>
+        <div class="rank-list">
+            <div style="font-weight:bold; margin-bottom:10px; color:var(--sub-blue);">💎 실시간 랭킹 TOP 5</div>
+            <div id="rank-container"></div>
+        </div>
+        <button class="btn-main" onclick="location.reload()">다시 도전하기</button>
+    </div>
+</div>
+
+<script>
+    const gameData = [
+        { clues: ["이순신", "배 12척", "명량"], answer: "필사즉생", options: ["필사즉생", "파죽지세", "백전백승", "권토중래"] },
+        { clues: ["세종대왕", "훈민정음", "집현전"], answer: "애민정신", options: ["애민정신", "선공후사", "사필귀정", "태평성대"] },
+        { clues: ["서희", "강동 6주", "거란"], answer: "설전군웅", options: ["설전군웅", "감언이설", "유언비어", "구밀복검"] },
+        { clues: ["김유신", "말의 목", "화랑"], answer: "우국충정", options: ["우국충정", "살신성인", "결초보은", "일편단심"] },
+        { clues: ["안중근", "하얼빈", "단지동맹"], answer: "견위수명", options: ["견위수명", "대의멸친", "위국헌신", "공명정대"] },
+        { clues: ["계백", "황산벌", "5천 결사대"], answer: "결사항전", options: ["결사항전", "배수지진", "와신상담", "절치부심"] },
+        { clues: ["성삼문", "단종", "사육신"], answer: "일편단심", options: ["일편단심", "동상이몽", "유유자적", "풍수지탄"] },
+        { clues: ["선덕여왕", "모란꽃", "나비 없음"], answer: "선견지명", options: ["선견지명", "명경지수", "허장성세", "노심초사"] },
+        { clues: ["변방 노인", "말(馬)", "전화위복"], answer: "새옹지마", options: ["새옹지마", "사면초가", "설상가상", "좌불안석"] },
+        { clues: ["근초고왕", "백제 전성기", "살기 좋은 때"], answer: "태평성대", options: ["태평성대", "승승장구", "금상첨화", "천하태평"] }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let startTime = null;
+    let timerInterval = null;
+    const correctMents = ["천재 아냐? ✨", "정확해! 대단해 💖", "정답이야! 🍭", "Perfect! 🎀"];
+    const wrongMents = ["어라? 다시 봐봐 🧸", "살짝 아쉬워! 💧", "오답이야 🌿", "집중 집중! 💪"];
+
+    function startGame() {
+        document.getElementById('intro-screen').classList.add('hidden');
+        document.getElementById('play-area').classList.remove('hidden');
+        showStep();
+    }
+
+    function startTimer() {
+        if (!startTime) {
+            startTime = Date.now();
+            timerInterval = setInterval(updateTimer, 10);
+        }
+    }
+
+    function updateTimer() {
+        const diff = Date.now() - startTime;
+        document.getElementById('timer-display').innerText = formatTime(diff);
+    }
+
+    function formatTime(ms) {
+        const m = Math.floor(ms / 60000);
+        const s = Math.floor((ms % 60000) / 1000);
+        const c = Math.floor((ms % 1000) / 10);
+        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}.${c.toString().padStart(2, '0')}`;
+    }
+
+    function showStep() {
+        const data = gameData[currentIdx];
+        document.getElementById('step-info').innerText = `Piece ${currentIdx + 1} / 10`;                
+        const clueBox = document.getElementById('clue-display');
+        clueBox.innerHTML = '';
+        data.clues.forEach(text => {
+            const span = document.createElement('span');
+            span.className = 'piece';
+            span.innerText = text;
+            clueBox.appendChild(span);
+        });
+
+        const choiceBox = document.getElementById('choices-display');
+        choiceBox.innerHTML = '';
+        const mixed = [...data.options].sort(() => Math.random() - 0.5);
+        mixed.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.innerText = opt;
+            btn.onclick = (e) => {
+                e.stopPropagation(); // 이벤트 버블링 방지
+                handleChoice(opt);
+            };
+            choiceBox.appendChild(btn);
+        });
+    }
+
+    function handleChoice(selected) {
+        startTimer();
+        const msg = document.getElementById('feedback-msg');                
+        if (selected === gameData[currentIdx].answer) {
+            score += 10;
+            document.getElementById('current-score').innerText = score;
+            msg.innerText = correctMents[Math.floor(Math.random() * correctMents.length)];
+            msg.className = "correct-txt";                        
+            currentIdx++;
+            if (currentIdx < gameData.length) {
+                setTimeout(() => {
+                    msg.className = "";
+                    showStep();
+                }, 500);
+            } else {
+                endGame();
+            }
+        } else {
+            msg.innerText = wrongMents[Math.floor(Math.random() * wrongMents.length)];
+            msg.className = "wrong-txt";
+        }
+    }
+
+    function endGame() {
+        clearInterval(timerInterval);
+        const finalTimeMs = Date.now() - startTime;
+        const finalTimeStr = formatTime(finalTimeMs);                
+        document.getElementById('play-area').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('final-time-text').innerText = finalTimeStr;                
+        const ment = document.getElementById('final-ment');
+        if (score >= 100) {
+            ment.innerText = "와! 100점 만점! 역사를 꿰뚫어 보는 눈을 가졌구나? 💖";
+        } else {
+            ment.innerText = "조금만 더 노력하면 완벽할 거야! 다시 도전해볼래? 😊";
+        }
+        saveRanking(finalTimeMs, finalTimeStr);
+    }
+
+    function saveRanking(ms, str) {
+        let ranks = JSON.parse(localStorage.getItem('historyPieceRank') || "[]");
+        ranks.push({ ms, str, date: new Date().toLocaleTimeString() });
+        ranks.sort((a, b) => a.ms - b.ms);
+        ranks = ranks.slice(0, 5);
+        localStorage.setItem('historyPieceRank', JSON.stringify(ranks));
+
+        const container = document.getElementById('rank-container');
+        container.innerHTML = ranks.map((r, i) => `
+            <div class="rank-item ${r.ms === ms ? 'now' : ''}">
+                <span>${i + 1}위 (${r.date})</span>
+                <span>${r.str}</span>
+            </div>
+        `).join('');
+    }
+</script>
+</body>
+</html>

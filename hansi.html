@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌙 몽혼: 다시 맞추는 마음</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Sunflower:wght@500;700&display=swap');
+
+        :root {
+            --point-color: #9d8189;
+            --bg-color: #fdfaf6;
+            --card-pink: #fff0f3;
+            --accent-color: #ff85a1;
+            --soft-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        body {
+            font-family: 'Gowun Batang', serif;
+            background-color: var(--bg-color);
+            margin: 0; padding: 20px;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+        }
+
+        #game-container {
+            width: 100%; max-width: 600px;
+            background: white; border-radius: 35px;
+            padding: 35px 25px; box-shadow: var(--soft-shadow);
+            border: 1px solid #eee; text-align: center; position: relative;
+            overflow: hidden;
+        }
+
+        /* --- 새로 추가된 대문(Intro) 스타일 --- */
+        #intro-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 10px;
+            transition: opacity 0.5s ease;
+        }
+
+        .intro-title {
+            font-family: 'Sunflower';
+            font-size: 3rem;
+            color: var(--point-color);
+            margin-bottom: 10px;
+        }
+
+        .intro-subtitle {
+            font-size: 1.1rem;
+            color: #888;
+            margin-bottom: 40px;
+        }
+
+        .btn-start-game {
+            background: var(--point-color);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            border-radius: 50px;
+            font-family: 'Sunflower';
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 8px 20px rgba(157, 129, 137, 0.3);
+        }
+
+        .btn-start-game:hover {
+            background: var(--accent-color);
+            transform: translateY(-5px);
+        }
+
+        /* --- 기존 게임 스타일 --- */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .timer { font-family: 'Sunflower'; color: var(--point-color); font-size: 1.4rem; background: var(--card-pink); padding: 5px 18px; border-radius: 15px; }
+        
+        .translation-box {
+            background: #fafafa; padding: 18px; border-radius: 20px;
+            border-left: 5px solid var(--point-color);
+            font-size: 1.15rem; line-height: 1.5; margin-bottom: 10px;
+            min-height: 50px; display: flex; align-items: center; justify-content: center;
+        }
+
+        .answer-display {
+            min-height: 70px; border-bottom: 2px solid var(--card-pink);
+            margin-bottom: 15px; display: flex; justify-content: center; gap: 8px;
+            align-items: center; font-size: 2.3rem; color: var(--point-color);
+        }
+        .answer-slot { cursor: pointer; transition: 0.2s; padding: 0 5px; }
+        .answer-slot:hover { color: #ff6b6b; transform: scale(1.1); }
+
+        #hint-display {
+            height: 55px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; font-weight: bold; color: var(--accent-color);
+            margin-bottom: 15px; background: #fff9fa; border-radius: 20px;
+            border: 2px dashed var(--card-pink);
+        }
+
+        .pieces-container { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+        
+        .hanja-piece {
+            background: white; border: 1.5px solid #eee; 
+            width: 70px; height: 85px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 18px; cursor: pointer;
+            font-size: 2rem; color: #333;
+            transition: all 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .hanja-piece:hover { 
+            transform: translateY(-5px); 
+            border-color: var(--accent-color); 
+            background: #fff9fa;
+        }
+        
+        .hanja-piece.used { opacity: 0; pointer-events: none; visibility: hidden; }
+
+        #result-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; border-radius: 35px; z-index: 100;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 30px; box-sizing: border-box;
+        }
+        .final-time { font-family: 'Sunflower'; font-size: 3.5rem; color: var(--accent-color); margin: 10px 0; }
+        .rank-list { width: 90%; background: #fdfdfd; border: 1px solid #eee; border-radius: 20px; padding: 15px; margin-bottom: 20px; }
+        .rank-item { display: flex; justify-content: space-between; padding: 8px 15px; border-bottom: 1px dashed #eee; font-size: 0.95rem; }
+
+        .btn-retry { background: var(--point-color); color: white; border: none; padding: 15px 45px; border-radius: 25px; cursor: pointer; font-size: 1.2rem; font-family: 'Sunflower'; }
+
+        .hidden { display: none !important; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="intro-screen">
+        <div style="font-size: 4rem; margin-bottom: 20px;">🌸</div>
+        <h1 class="intro-title">한시 맞추기</h1>
+        <p class="intro-subtitle">흩어진 마음의 조각 '몽혼'을 완성해 보세요.</p>
+        <button class="btn-start-game" onclick="startApp()">시작하기</button>
+    </div>
+
+    <div id="play-screen" class="hidden">
+        <div class="header">
+            <div style="color:#aaa; font-weight:bold;">STEP <span id="current-step">1</span> / 4</div>
+            <div class="timer" id="timer">00:00.00</div>
+        </div>
+
+        <h2 style="font-family:'Sunflower'; color:var(--point-color); margin-bottom:15px;">🌸 몽혼: 숨겨진 마음</h2>
+        
+        <div class="translation-box" id="trans-text"></div>
+        <div class="answer-display" id="answer-box"></div>
+
+        <div id="hint-display">조각을 눌러 확인하세요</div>
+
+        <div class="pieces-container" id="piece-box"></div>
+        
+        <p style="font-size: 0.8rem; color: #ccc; margin-top: 20px;">* 잘못 선택했다면 글자를 클릭해서 취소하세요.</p>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <div style="font-size: 4rem;">💌</div>
+        <h2 style="font-family:'Sunflower'; color:var(--point-color);">한시 복원 완료</h2>
+        <div id="final-time" class="final-time">00:00.00</div>
+        <div class="rank-list"><div id="rank-container"></div></div>
+        <button class="btn-retry" onclick="location.reload()">다시 하기</button>
+    </div>
+</div>
+
+<script>
+    const hanjaDict = {
+        "近": "가까울 근", "來": "올 래", "安": "편안 안", "否": "아닐 부", "問": "물을 문", "如": "같을 여", "何": "어찌 하",
+        "月": "달 월", "紗": "비단 사", "窓": "창문 창", "妾": "첩 첩(나)", "恨": "한할 한", "多": "많을 다", "도": "이를 도", "到": "이를 도",
+        "若": "만약 약", "使": "하여금 사", "夢": "꿈 몽", "魂": "넋 혼", "行": "다닐 행", "有": "있을 유", "跡": "자취 적",
+        "門": "문 문", "前": "앞 전", "石": "돌 석", "路": "길 로", "半": "절반 반", "成": "이룰 성", "沙": "모래 사"
+    };
+
+    const poemData = [
+        { trans: "요즘 안부는 어떠신지 묻습니다.", hanja: ["近", "來", "安", "否", "問", "如", "何"] },
+        { trans: "달빛 비치는 창가엔 저의 한이 깊어요.", hanja: ["月", "도", "紗", "窓", "妾", "恨", "多"] },
+        { trans: "만약 꿈속의 넋에게 자취를 남기게 했다면,", hanja: ["若", "使", "夢", "魂", "行", "有", "跡"] },
+        { trans: "문 앞의 돌길이 반쯤은 모래가 되었을 거예요.", hanja: ["門", "前", "石", "路", "半", "成", "沙"] }
+    ];
+
+    let step = 0;
+    let userProgress = [];
+    let startTime = null;
+    let timerInterval = null;
+
+    // [새로 추가] 대문에서 게임으로 넘어가는 함수
+    function startApp() {
+        document.getElementById('intro-screen').classList.add('hidden');
+        document.getElementById('play-screen').classList.remove('hidden');
+        loadStep(); // 게임 데이터 로드
+    }
+
+    function startTimer() {
+        if (!startTime) {
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                const diff = Date.now() - startTime;
+                document.getElementById('timer').innerText = formatTime(diff);
+            }, 10);
+        }
+    }
+
+    function formatTime(ms) {
+        const m = Math.floor(ms / 60000);
+        const s = Math.floor((ms % 60000) / 1000);
+        const c = Math.floor((ms % 1000) / 10);
+        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}.${c.toString().padStart(2, '0')}`;
+    }
+
+    function loadStep() {
+        const current = poemData[step];
+        document.getElementById('current-step').innerText = step + 1;
+        document.getElementById('trans-text').innerText = `"${current.trans}"`;
+        userProgress = [];
+        renderAnswerBox();
+
+        const pieceBox = document.getElementById('piece-box');
+        pieceBox.innerHTML = '';
+        const shuffled = [...current.hanja].sort(() => Math.random() - 0.5);
+        shuffled.forEach(h => {
+            const div = document.createElement('div');
+            div.className = 'hanja-piece';
+            div.id = 'piece-' + h;
+            div.innerText = h;
+            div.onclick = () => selectHanja(h);
+            pieceBox.appendChild(div);
+        });
+    }
+
+    function renderAnswerBox() {
+        const box = document.getElementById('answer-box');
+        box.innerHTML = '';
+        userProgress.forEach((h, index) => {
+            const span = document.createElement('span');
+            span.className = 'answer-slot';
+            span.innerText = h;
+            span.onclick = () => cancelHanja(index);
+            box.appendChild(span);
+        });
+    }
+
+    function selectHanja(char) {
+        startTimer();
+        const current = poemData[step];
+        const hintDisplay = document.getElementById('hint-display');
+        
+        hintDisplay.innerText = `${char} : ${hanjaDict[char]}`;
+        hintDisplay.style.animation = 'none';
+        void hintDisplay.offsetWidth; 
+        hintDisplay.style.animation = 'fadeIn 0.3s';
+
+        if (char === current.hanja[userProgress.length]) {
+            userProgress.push(char);
+            document.getElementById('piece-' + char).classList.add('used');
+            renderAnswerBox();
+            
+            if (userProgress.length === current.hanja.length) {
+                step++;
+                setTimeout(() => {
+                    if (step < poemData.length) {
+                        hintDisplay.innerText = "🌸 구절 완성! 다음으로...";
+                        loadStep();
+                    } else endGame();
+                }, 600);
+            }
+        } else {
+            hintDisplay.style.color = '#ff6b6b';
+            setTimeout(() => hintDisplay.style.color = '', 500);
+        }
+    }
+
+    function cancelHanja(index) {
+        if (index === userProgress.length - 1) {
+            const removed = userProgress.pop();
+            document.getElementById('piece-' + removed).classList.remove('used');
+            renderAnswerBox();
+        }
+    }
+
+    function endGame() {
+        clearInterval(timerInterval);
+        const finalTimeMs = Date.now() - startTime;
+        document.getElementById('play-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('final-time').innerText = formatTime(finalTimeMs);
+    }
+</script>
+</body>
+</html>

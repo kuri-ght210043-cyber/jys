@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한자어는 과연? - 한문 수업 게임</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .main-card {
+            width: 90%;
+            max-width: 850px;
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-top: 8px solid #4a90e2;
+        }
+
+        /* 대문 레이어 */
+        #intro-layer {
+            position: absolute;
+            top:0; left:0; width:100%; height:100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: transform 0.6s ease-in-out;
+        }
+
+        #intro-layer h1 {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 4rem;
+            color: white;
+            margin: 0;
+        }
+
+        .btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .start-btn { background: white; color: #764ba2; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .submit-btn { background: #4a90e2; color: white; border-radius: 10px; margin-top: 0; }
+        .next-btn { background: #333; color: white; margin-top: 30px; }
+
+        .article-area {
+            text-align: justify;
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 15px;
+            line-height: 2.1;
+            font-size: 1.25rem;
+            margin: 25px 0;
+            color: #333;
+            border: 1px solid #eee;
+        }
+
+        .hanja-converted {
+            color: #d63031;
+            font-weight: bold;
+            background-color: #fff0f0;
+            padding: 0 2px;
+            border-radius: 4px;
+        }
+
+        .input-group {
+            margin: 25px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .rank-table {
+            width: 100%;
+            margin-top: 25px;
+            border-collapse: collapse;
+        }
+        .rank-table th { border-bottom: 2px solid #4a90e2; padding: 10px; color: #4a90e2; }
+        .rank-table td { padding: 10px; border-bottom: 1px solid #eee; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="main-card">
+    <div id="intro-layer">
+        <h1>한자어는 과연?</h1>
+        <p style="color: white; margin-top: 15px;">기사 속 한자어 개수를 맞춰보세요!</p>
+        <button class="btn start-btn" onclick="hideIntro()">시작하기</button>
+    </div>
+
+    <h2 id="round-title" style="color: #4a90e2;">[제 1회전: 경제 뉴스]</h2>
+    
+    <div id="article-view" class="article-area"></div>
+
+    <div id="game-ui">
+        <div class="input-group">
+            <input type="text" id="user-name" placeholder="이름 입력">
+            <input type="number" id="user-guess" placeholder="한자어 개수?">
+            <button class="btn submit-btn" onclick="checkAnswer()">정답 확인</button>
+        </div>
+    </div>
+
+    <div id="result-ui" class="hidden">
+        <h2 id="ans-text" style="color: #d63031;"></h2>
+        <div id="article-hanja" class="article-area"></div>
+        
+        <h3>🏆 실시간 순위</h3>
+        <table class="rank-table">
+            <thead>
+                <tr>
+                    <th>순위</th>
+                    <th>이름</th>
+                    <th>예측</th>
+                    <th>오차</th>
+                </tr>
+            </thead>
+            <tbody id="rank-body"></tbody>
+        </table>
+        <button id="next-round-btn" class="btn next-btn" onclick="handleNextStep()">다음 기사로 도전!</button>
+    </div>
+</div>
+
+<script>
+    const newsData = [
+        {
+            title: "[제 1회전: 경제 뉴스]",
+            text: "정부는 최근 급격한 물가 상승으로 인한 서민 경제의 부담을 완화하기 위해 긴급 민생 안정 대책을 발표했습니다. 이번 정책은 전통 시장 활성화와 중소기업 지원을 포함하고 있습니다.",
+            hanjaMap: {
+                "정부": "政府", "최근": "最近", "급격": "急激", "물가": "物價", "상승": "上昇",
+                "서민": "庶民", "경제": "經濟", "부담": "負擔", "완화": "緩和", "긴급": "緊急",
+                "민생": "民生", "안정": "安定", "대책": "對策", "발표": "發表", "이번": "이番",
+                "정책": "政策", "전통": "傳統", "시장": "市場", "활성화": "活性化", "중소기업": "中小企業",
+                "지원": "支援", "포함": "包含"
+            }
+        },
+        {
+            title: "[제 2회전: 과학 뉴스]",
+            text: "현대 과학 기술의 발전으로 인공지능은 인류의 일상에 깊숙이 침투했습니다. 우주 탐사 분야에서도 혁신적인 연구가 진행 중이며, 지구 환경 보호를 위한 에너지 개발은 미래 세대의 생존이 걸린 중대한 과제입니다.",
+            hanjaMap: {
+                "현대": "現代", "과학": "科學", "기술": "技術", "발전": "發展", "인공지능": "人工知能",
+                "인류": "人類", "일상": "日常", "침투": "浸透", "우주": "宇宙", "탐사": "探査",
+                "분야": "分野", "혁신적": "革新的", "연구": "硏究", "진행": "進行", "중": "中",
+                "지구": "地球", "환경": "環境", "보호": "保護", "개발": "開發",
+                "미래": "未來", "세대": "世代", "생존": "生存", "중대": "重大", "과제": "課題"
+            }
+        }
+    ];
+
+    let currentRound = 0;
+    let scores = [];
+
+    function hideIntro() {
+        document.getElementById('intro-layer').style.transform = 'translateY(-100%)';
+        initRound();
+    }
+
+    function initRound() {
+        const round = newsData[currentRound];
+        
+        // UI 초기화
+        document.getElementById('round-title').innerText = round.title;
+        document.getElementById('article-view').innerText = round.text;
+        document.getElementById('article-view').classList.remove('hidden');
+        document.getElementById('game-ui').classList.remove('hidden');
+        document.getElementById('result-ui').classList.add('hidden');
+        
+        // 입력값 초기화
+        document.getElementById('user-guess').value = '';
+        
+        // 버튼 텍스트 설정
+        const nextBtn = document.getElementById('next-round-btn');
+        if(currentRound === newsData.length - 1) {
+            nextBtn.innerText = "처음부터 다시 하기";
+        } else {
+            nextBtn.innerText = "다음 기사로 도전!";
+        }
+    }
+
+    function checkAnswer() {
+        const nameInput = document.getElementById('user-name');
+        const guessInput = document.getElementById('user-guess');
+        const name = nameInput.value.trim();
+        const guess = parseInt(guessInput.value);
+        const round = newsData[currentRound];
+        const totalCount = Object.keys(round.hanjaMap).length;
+
+        if(!name || isNaN(guess)) {
+            alert("이름과 예상 개수를 입력해주세요!");
+            return;
+        }
+
+        // 오차 계산 및 순위 추가
+        const diff = Math.abs(totalCount - guess);
+        scores.push({name, guess, diff});
+        scores.sort((a, b) => a.diff - b.diff);
+
+        // 한자 변환 처리
+        let convertedText = round.text;
+        const sortedKeys = Object.keys(round.hanjaMap).sort((a, b) => b.length - a.length);
+        
+        sortedKeys.forEach(key => {
+            const reg = new RegExp(key, "g");
+            convertedText = convertedText.replace(reg, `<span class="hanja-converted">${round.hanjaMap[key]}</span>`);
+        });
+
+        // 결과 화면 전환
+        document.getElementById('game-ui').classList.add('hidden');
+        document.getElementById('article-view').classList.add('hidden');
+        document.getElementById('result-ui').classList.remove('hidden');
+        
+        document.getElementById('ans-text').innerText = `정답은 [${totalCount}개] 입니다!`;
+        document.getElementById('article-hanja').innerHTML = convertedText;
+
+        // 순위표 업데이트
+        renderRank();
+    }
+
+    function renderRank() {
+        const rankBody = document.getElementById('rank-body');
+        rankBody.innerHTML = "";
+        scores.forEach((s, i) => {
+            const row = `<tr><td>${i+1}위</td><td>${s.name}</td><td>${s.guess}개</td><td>${s.diff}</td></tr>`;
+            rankBody.innerHTML += row;
+        });
+    }
+
+    function handleNextStep() {
+        if(currentRound < newsData.length - 1) {
+            // 다음 라운드로
+            currentRound++;
+            initRound();
+        } else {
+            // 처음부터 다시 하기 (모든 데이터 초기화)
+            currentRound = 0;
+            scores = []; // 순위 초기화
+            document.getElementById('user-name').value = ''; // 이름 초기화
+            initRound();
+        }
+    }
+</script>
+
+</body>
+</html>

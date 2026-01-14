@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한문 팅커벨 ✨ 수업 도우미</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@300;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fff9fb;
+            --card-white: #ffffff;
+            --point-pink: #ffafcc;
+            --point-blue: #a2d2ff;
+            --text-dark: #4a4a4a;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Noto Sans KR', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        .phone-container {
+            width: 380px;
+            background: var(--card-white);
+            border-radius: 40px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(255, 175, 204, 0.2);
+            text-align: center;
+            border: 8px solid #ffe5ec;
+        }
+
+        header h1 {
+            font-family: 'Gaegu', cursive;
+            font-size: 2.5rem;
+            color: #ff85a1;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: #999;
+            margin-bottom: 30px;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 25px;
+            border-radius: 20px;
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+        }
+
+        /* 각 메뉴별 포인트 색상 */
+        .m1 {
+            background-color: #fff0f3;
+        }
+
+        .m2 {
+            background-color: #f0f7ff;
+        }
+
+        .m3 {
+            background-color: #f5f0ff;
+        }
+
+        .m4 {
+            background-color: #fff9f0;
+        }
+
+        .menu-item:hover {
+            transform: scale(1.05);
+            border-color: var(--point-pink);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .icon {
+            font-size: 1.8rem;
+            margin-right: 15px;
+        }
+
+        .menu-text {
+            flex-grow: 1;
+            text-align: left;
+            font-size: 1.1rem;
+        }
+
+        .arrow {
+            font-size: 1.2rem;
+            color: var(--point-pink);
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: #ccc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="phone-container">
+        <header>
+            <h1>한문 팅커벨🧚</h1>
+            <p>어려운 한문, 우리 같이 재밌게 공부해봐요!</p>
+        </header>
+
+        <div class="menu-list">
+            <a href="gosakorea.html" class="menu-item m1">
+                <span class="icon">🌸</span>
+                <span class="menu-text">재미있는 고사성어</span>
+                <span class="arrow">→</span>
+            </a>
+
+            <a href="hanjae.html" class="menu-item m2">
+                <span class="icon">✍️</span>
+                <span class="menu-text">오늘의 필수 한자</span>
+                <span class="arrow">→</span>
+            </a>
+
+            <a href="hanjagisa.html" class="menu-item m3">
+                <span class="icon">📰</span>
+                <span class="menu-text">뉴스로 배우는 한자</span>
+                <span class="arrow">→</span>
+            </a>
+
+            <a href="hansi.html" class="menu-item m4">
+                <span class="icon">🌙</span>
+                <span class="menu-text">감성 폭발 한시 감상</span>
+                <span class="arrow">→</span>
+            </a>
+        </div>
+
+        <footer>
+            © 2024 한문 수업 도우미 전용
+        </footer>
+    </div>
+
+</body>
+
+</html>

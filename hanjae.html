@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧸 My Hanja Diary</title>
+    <style>
+        /* 예쁜 감성 폰트 (눈끼리 폰트 대체용 Google Fonts) */
+        @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Sunflower:wght@300;500;700&display=swap');
+
+        :root {
+            --soft-pink: #ffdae9;
+            --main-pink: #ff85a1;
+            --lavender: #e2d1f9;
+            --mint: #d1f2eb;
+            --text-gray: #555;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Gowun Dodum', sans-serif;
+            background: linear-gradient(135deg, var(--soft-pink), var(--lavender));
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0;
+            color: var(--text-gray);
+        }
+
+        #app {
+            width: 90%; max-width: 450px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 40px 25px; border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.5);
+            text-align: center;
+            position: relative;
+        }
+
+        .hidden { display: none; }
+
+        /* 다꾸 스티커 느낌 장식 */
+        .sticker { position: absolute; font-size: 30px; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.1)); }
+        .s1 { top: -20px; left: -10px; transform: rotate(-15deg); }
+        .s2 { bottom: -20px; right: -10px; transform: rotate(15deg); }
+
+        /* 진행 바 */
+        .progress-container { width: 100%; height: 8px; background: #eee; border-radius: 10px; margin: 20px 0; overflow: hidden; }
+        #bar { width: 10%; height: 100%; background: var(--main-pink); transition: 0.5s ease; }
+
+        /* 문제 구역 */
+        .question-box {
+            background: var(--white);
+            padding: 25px; border-radius: 25px;
+            box-shadow: 0 10px 20px rgba(255, 133, 161, 0.1);
+            margin: 20px 0; border: 1.5px solid var(--soft-pink);
+            font-size: 1.2rem; word-break: keep-all;
+        }
+        .blank {
+            color: var(--main-pink); font-weight: bold;
+            border-bottom: 2px solid var(--main-pink);
+            padding: 0 5px; min-width: 60px; display: inline-block;
+        }
+
+        /* 보기 버튼 */
+        .choice-list { display: grid; gap: 12px; }
+        .choice-btn {
+            background: var(--white); border: 1.5px solid var(--soft-pink);
+            padding: 15px; border-radius: 18px;
+            font-family: 'Gowun Dodum', sans-serif; font-size: 1.1rem;
+            cursor: pointer; transition: 0.2s; color: var(--text-gray);
+        }
+        .choice-btn:hover { background: var(--main-pink); color: white; border-color: var(--main-pink); }
+
+        /* 타이틀 스타일 */
+        h1 { font-family: 'Sunflower', sans-serif; font-size: 2.2rem; color: var(--main-pink); margin: 0; }
+        .start-img { font-size: 60px; margin-bottom: 20px; }
+
+        /* 결과 화면 */
+        .final-score { font-size: 4rem; color: var(--main-pink); margin: 20px 0; font-family: 'Sunflower', sans-serif; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <span class="sticker s1">🍒</span>
+    <span class="sticker s2">🎀</span>
+
+    <div id="screen-start">
+        <div class="start-img">🧸</div>
+        <h1>My Hanja Diary</h1>
+        <p style="margin-top:10px; color:#888;">문장 속 빈칸에 들어갈 예쁜 성어를<br>골라 다이어리를 완성해줘!</p>
+        <button class="choice-btn" style="width:100%; margin-top:30px; background:var(--main-pink); color:white;" onclick="startGame()">다이어리 꾸미기 시작</button>
+    </div>
+
+    <div id="screen-game" class="hidden">
+        <div id="status" style="font-size:0.9rem; color:#aaa;">STEP 1 / 10</div>
+        <div class="progress-container"><div id="bar"></div></div>
+        
+        <div class="question-box" id="sentence">
+            </div>
+
+        <div class="choice-list" id="choices">
+            </div>
+    </div>
+
+    <div id="screen-result" class="hidden">
+        <div class="start-img">🌸</div>
+        <h2>다이어리 완성!</h2>
+        <div class="final-score" id="score-text">0/10</div>
+        <p id="comment" style="margin-bottom:30px;"></p>
+        <button class="choice-btn" style="width:100%;" onclick="location.reload()">다시 하기</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { s: "서로 비슷비슷한 잘못을 저질러 놓고 남을 비웃는 건 ( )일 뿐이야.", a: "오십보백보", o: ["오십보백보", "천고마비", "동문서답", "마이동풍"] },
+        { s: "말도 안 되는 핑계로 남을 속이려 들다니, 그건 ( )에 불과해.", a: "조삼모사", o: ["작심삼일", "조삼모사", "우이독경", "다다익선"] },
+        { s: "상황이 변했는데 과거의 방식만 고집하는 건 ( )한 행동이야.", a: "각주구검", o: ["각주구검", "새옹지마", "금상첨화", "단도직입"] },
+        { s: "나쁜 상황이 오히려 좋은 일이 될 수도 있다는 ( )의 지혜를 가져봐.", a: "새옹지마", o: ["새옹지마", "사면초가", "설상가상", "좌불안석"] },
+        { s: "내 생각은 묻지도 않고 ( )으로 일을 결정해버리면 어떡해?", a: "독단전횡", o: ["독단전횡", "동고동락", "지극정성", "유구무언"] },
+        { s: "우리 이번 시험 공부, ( )로 끝나지 않게 끝까지 열공하자!", a: "작심삼일", o: ["작심삼일", "일취월장", "백발백중", "사필귀정"] },
+        { s: "물어보는 말에는 대답 안 하고 ( )만 하니까 답답해!", a: "동문서답", o: ["감언이설", "동문서답", "자화자찬", "일석이조"] },
+        { s: "너 정말 실력이 ( )했구나! 지난번보다 훨씬 잘했어.", a: "일취월장", o: ["일취월장", "설상가상", "고립무원", "풍전등화"] },
+        { s: "운동도 하고 스트레스도 풀고, 이거야말로 ( ) 아니겠어?", a: "일석이조", o: ["일석이조", "칠전팔기", "천신만고", "구사일생"] },
+        { s: "아무리 조언을 해줘도 ( )이니, 더 이상 할 말이 없다.", a: "우이독경", o: ["우이독경", "화룡점정", "사면초가", "어부지리"] }
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    function startGame() {
+        document.getElementById('screen-start').classList.add('hidden');
+        document.getElementById('screen-game').classList.remove('hidden');
+        showQuiz();
+    }
+
+    function showQuiz() {
+        const q = quizData[current];
+        document.getElementById('status').innerText = `STEP ${current + 1} / 10`;
+        document.getElementById('bar').style.width = `${(current + 1) * 10}%`;
+        document.getElementById('sentence').innerHTML = q.s.replace("( )", "<span class='blank'>?</span>");
+        
+        const choicesArea = document.getElementById('choices');
+        choicesArea.innerHTML = '';
+        
+        const mixed = [...q.o].sort(() => Math.random() - 0.5);
+        mixed.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.innerText = opt;
+            btn.onclick = () => next(opt);
+            choicesArea.appendChild(btn);
+        });
+    }
+
+    function next(answer) {
+        if (answer === quizData[current].a) score++;
+        
+        current++;
+        if (current < quizData.length) {
+            showQuiz();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById('screen-result').classList.remove('hidden');
+        document.getElementById('score-text').innerText = `${score}/10`;
+        
+        let comment = "";
+        if(score === 10) comment = "✨ 완벽해! 넌 정말 언어 천재구나? 🧸";
+        else if(score >= 7) comment = "💖 대단해! 예쁜 다이어리가 거의 완성됐어!";
+        else comment = "🌿 괜찮아! 한 번 더 읽어보면 금방 외워질 거야!";
+        
+        document.getElementById('comment').innerText = comment;
+    }
+</script>
+</body>
+</html>
